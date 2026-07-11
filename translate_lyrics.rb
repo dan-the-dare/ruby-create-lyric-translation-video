@@ -75,6 +75,13 @@ def run!(*args)
   abort_with("Command failed: #{args.join(' ')}") unless success
 end
 
+def capture_output!(*args)
+  puts "→ #{args.join(' ')}"
+  output = `#{args.map { |arg| Shellwords.escape(arg) }.join(' ')}`
+  abort_with("Command failed: #{args.join(' ')}") unless $?.success?
+  output
+end
+
 OPENAI_API_KEY = ENV['OPENAI_API_KEY']
 
 def translate_block(text, source, dest)
@@ -566,7 +573,8 @@ ensure_tool!('ffmpeg')
 ensure_tool!('ffprobe')
 
 timestamp = Time.now.strftime('%Y%m%d%H%M%S')
-workdir = File.join(Dir.pwd, 'translated-lyrics-output', timestamp)
+run_id = "#{timestamp}-#{SecureRandom.hex(4)}"
+workdir = File.join(Dir.pwd, 'translated-lyrics-output', run_id)
 FileUtils.mkdir_p(workdir)
 puts "Working in #{workdir}"
 
@@ -575,13 +583,14 @@ audio_cmd = [
   *yt_dlp_cookie_options,
   '--extract-audio',
   '--audio-format', 'mp3',
+  '--no-playlist',
+  '--print', 'after_move:filepath',
   '--output', File.join(workdir, '%(title)s.%(ext)s'),
   url
 ]
-run!(*audio_cmd)
-
-audio_path = Dir.glob(File.join(workdir, '*.mp3')).first
-abort_with('Could not locate downloaded audio') unless audio_path
+audio_path = capture_output!(*audio_cmd).lines.map(&:strip).reject(&:empty?).last
+abort_with('Could not locate downloaded audio') if audio_path.nil? || audio_path.empty?
+abort_with("Downloaded audio does not exist: #{audio_path}") unless File.exist?(audio_path)
 
 audio_duration = duration_seconds(audio_path)
 
