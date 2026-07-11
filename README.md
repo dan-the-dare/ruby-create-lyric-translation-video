@@ -1,6 +1,6 @@
 # create-translated-lyrics
 
-This tool downloads a song from YouTube, translates its English subtitles to another language via the OpenAI API, and renders a video that plays the original audio with hard-coded translated subtitles.
+This tool takes a YouTube URL, extracts the audio, transcribes the vocal content, translates the subtitles into another language, and renders an MP4 with the original audio and burned-in translated captions.
 
 ## Requirements
 - `yt-dlp` (installed via Homebrew or pip)
