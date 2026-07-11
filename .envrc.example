@@ -1,0 +1,2 @@
+export YTDLP_COOKIES_FROM_BROWSER=firefox
+export OPENAI_API_KEY="your-openai-api-key"
