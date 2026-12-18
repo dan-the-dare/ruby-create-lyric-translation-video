@@ -189,7 +189,8 @@ def openai_transcribe_audio(audio_path, language, output_path)
     abort_with("OpenAI transcription failed with HTTP #{response.code}")
   end
 
-  srt_text = response.body.encode('UTF-8', 'ASCII-8BIT', invalid: :replace, undef: :replace, replace: '')
+  # Net::HTTP can return the UTF-8 subtitle text tagged as binary.
+  srt_text = response.body.dup.force_encoding(Encoding::UTF_8).scrub
   File.write(output_path, srt_text, encoding: 'UTF-8')
   output_path
 end
