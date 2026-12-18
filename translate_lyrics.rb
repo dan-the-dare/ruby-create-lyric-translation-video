@@ -108,12 +108,6 @@ def openai_transcription_request_messages(prompt)
   ]
 end
 
-# Guidance that tells Whisper to keep both speech and lyrics.
-TRANSCRIPTION_PROMPT_INSTRUCTIONS = <<~PROMPT
-  Transcribe every vocal sound in the audio, including both spoken dialogue and singing, in the order it appears.
-  Keep the lyrics and speech intact, even if they overlap, and output a complete SRT that captures every line.
-PROMPT
-
 def openai_chat_completion(messages, temperature = 0.2)
   abort_with('OPENAI_API_KEY is not set') unless OPENAI_API_KEY && !OPENAI_API_KEY.strip.empty?
 
@@ -175,8 +169,6 @@ def openai_transcribe_audio(audio_path, language, output_path)
   append.call("Content-Disposition: form-data; name=\"model\"\r\n\r\nwhisper-1\r\n")
   append.call("--#{boundary}\r\n")
   append.call("Content-Disposition: form-data; name=\"response_format\"\r\n\r\nsrt\r\n")
-  append.call("--#{boundary}\r\n")
-  append.call("Content-Disposition: form-data; name=\"prompt\"\r\n\r\n#{TRANSCRIPTION_PROMPT_INSTRUCTIONS}\r\n")
   if language && !language.strip.empty?
     append.call("--#{boundary}\r\n")
     append.call("Content-Disposition: form-data; name=\"language\"\r\n\r\n#{language}\r\n")
